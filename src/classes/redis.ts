@@ -24,4 +24,21 @@ export class RedisClass{
         }
         return RedisClass.instance
     }
+    async enqueue(data:any){
+        try {    
+            await this.client.lPush("init_queue",JSON.stringify(data))
+        } catch (error) {
+            console.log("err",error)
+        }
+    }
+    async dequeue(data:any){
+        try{
+            const link=await this.client.BrPop(this.QUEUE,0)
+            if (!link) return null;
+            // not sure here
+            return link ? JSON.parse(link.element) : null
+        }catch(e){
+            console.error("err",e)
+        }
+    }
 }
